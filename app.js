@@ -1030,6 +1030,7 @@ function telaProg() {
    ${Object.values(heMaq).some(j => j.dia === dia) ? `<div class="alert"><span class="lbl">HORA EXTRA · ${dSem(dia)}</span>${Object.entries(heMaq).filter(([, j]) => j.dia === dia).map(([m, j]) => `<span class="txt">${esc(m)}: 16:40 às ${pad(Math.floor(j.fim / 60))}:${pad(j.fim % 60)} (${hMin(j.fim - 1000)})</span>`).join('')}</div>` : ''}
    ${relPaula() ? `<button class="card" data-act="prel"><div class="row"><span class="name">📋 Relatório da Paula</span><b class="num">abrir</b></div><div class="sub">${esc(relPaula().dados.titulo)} · regras, prioridades, o que mudou no PCBOOT e pendências.</div></button>` : ''}
    <button class="card" data-act="fluxo"><div class="row"><span class="name">🏭 Fluxo real das O.F.s</span><b class="num">abrir</b></div><div class="sub">Máquina por máquina, prontas para expedir e pedidos completos.</div></button>
+   ${S.papel === 'gestor' ? `<a class="card" href="resultado.html" style="display:block;text-decoration:none;color:inherit"><div class="row"><span class="name">Resultado por nota e por item</span><b class="num">abrir</b></div><div class="sub">Margem prevista na proposta do PCBOOT × realizada na nota fiscal, por NF, F.T. e cliente.</div></a>` : ''}
    ${S.papel === 'gestor' ? `<a class="card" href="tecnico.html" style="display:block;text-decoration:none;color:inherit"><div class="row"><span class="name">Fábrica agora e consulta técnica</span><b class="num">abrir</b></div><div class="sub">Apontamentos do app da fábrica em tempo real, busca por O.F., F.T. e máquina.</div></a>` : ''}
    ${(S.real || []).length ? `<button class="card" data-act="preal"><div class="row"><span class="name">Realizado no teste</span><b class="num">${(S.real || []).length} registros</b></div><div class="sub">Tempos do celular do Rogério, com máquina, O.F. e previsto × real.</div></button>` : ''}
    <div class="sec">Carga por máquina · ${dSem(dia)}</div>
@@ -1556,6 +1557,7 @@ async function entrar() {
   if (error || !data || !data.length) { S.tela = 'semacesso'; render(); return; }
   S.eu = data[0].nome; S.papel = data[0].papel;
   if (S.papel === 'fabrica') { location.replace('fabrica.html'); return; }
+  if (S.papel === 'financeiro') { location.replace('resultado.html'); return; }
   if (S.papel === 'tecnico') { location.replace('tecnico.html'); return; }
   if (S.papel === 'expedicao') { location.replace('expedicao.html'); return; }
   S.tela = 'app'; S.carregado = false; if (S.papel === 'suporte') S.tab = 'entregas'; render();
