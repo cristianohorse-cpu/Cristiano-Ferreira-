@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Resultado Fermani</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A3440">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Resultado por NF e por item: previsto na proposta efetivada (PCBOOT) x realizado na nota. So gestor e financeiro. */
+:root{
+  --bg:#F2F6F7;--card:#FFFFFF;--fg:#16282D;--muted:#56696E;--line:#D6E2E5;--chip:#E6F0F2;--chip-fg:#0E4C5C;
+  --head:#0A3440;--head-fg:#FFFFFF;--head-muted:#BFD3D8;--petrol:#0E4C5C;--gold:#C8963E;--gold-soft:#E8C27A;
+  --ok:#1D7349;--ok-soft:#E3F2EA;--bad:#B3261E;--bad-soft:#FBE9E7;--warn:#7A5418;--warn-soft:#FBF1DF;--warn-line:#E8C27A;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"Figtree","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1A1E;--card:#122A30;--fg:#E4EEF0;--muted:#97AEB3;--line:#24434B;--chip:#1A3A42;--chip-fg:#BFE0E8;
+  --head:#071F26;--head-fg:#FFFFFF;--head-muted:#9DBAC1;--petrol:#2C8197;--gold:#D8A850;--gold-soft:#E8C27A;
+  --ok:#7BD3A4;--ok-soft:#173A2A;--bad:#FF8A80;--bad-soft:#3A1D1B;--warn:#F0C97F;--warn-soft:#33281A;--warn-line:#6E5527;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1A1E;--card:#122A30;--fg:#E4EEF0;--muted:#97AEB3;--line:#24434B;--chip:#1A3A42;--chip-fg:#BFE0E8;
+  --head:#071F26;--head-fg:#FFFFFF;--head-muted:#9DBAC1;--petrol:#2C8197;--gold:#D8A850;--gold-soft:#E8C27A;
+  --ok:#7BD3A4;--ok-soft:#173A2A;--bad:#FF8A80;--bad-soft:#3A1D1B;--warn:#F0C97F;--warn-soft:#33281A;--warn-line:#6E5527;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.head{background:var(--head);color:var(--head-fg);padding:14px max(16px,env(safe-area-inset-left,0px)) 16px}
+.wrap{max-width:1180px;margin:0 auto}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand b{font-family:var(--display);letter-spacing:.28em;font-size:13px;color:var(--gold-soft)}
+.pill{font-size:11px;font-weight:700;letter-spacing:.04em;color:#0A3440;background:var(--gold-soft);border-radius:6px;padding:3px 7px}
+h1{font-family:var(--display);font-size:26px;font-weight:700;margin:6px 0 2px;line-height:1.15}
+.hi{font-size:13px;color:var(--head-muted)}
+.hi a,.hi button{color:var(--head-fg)}
+.main{padding:14px max(16px,env(safe-area-inset-left,0px)) 40px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.filtros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:12px;font-weight:700;color:var(--muted)}
+.sel,.txt{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:15px;width:100%}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi span{font-size:12px;color:var(--muted);font-weight:600}
+.kpi b{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi small{font-size:12px;color:var(--muted)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;color:var(--muted)}
+.tabs button[aria-pressed="true"]{background:var(--petrol);border-color:var(--petrol);color:#fff}
+.table{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;color:var(--chip-fg);background:var(--chip);position:sticky;top:0}
+td:first-child,th:first-child,td.l,th.l{text-align:left}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--chip)}
+tfoot td{font-weight:800;background:var(--bg)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--chip);color:var(--chip-fg)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.sec{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--petrol);margin-top:4px}
+.sub{font-size:13px;color:var(--muted)}
+.alert{background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600}
+.bar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;min-width:60px}.bar i{display:block;height:100%}
+.det{position:fixed;inset:0;background:rgba(5,20,25,.55);display:flex;justify-content:flex-end;z-index:20}
+.det .pane{background:var(--bg);width:min(720px,100%);height:100%;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.x{align-self:flex-end;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:700}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head><body>
+<div id="app"><div class="head"><div class="wrap"><div class="brand"><b>FERMANI</b></div><h1>Abrindo…</h1></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+const CFG=window.CRM_CONFIG||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>n==null||isNaN(n)?'–':Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const R0=n=>n==null||isNaN(n)?'–':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const P=n=>n==null||isNaN(n)||!isFinite(n)?'–':Number(n).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const dm=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const cls=n=>n==null?'':n<0?'neg':'pos';
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let sb=null;
+const D={L:[],eu:'',papel:'',carregado:null};
+const V={tab:'nf',mes:'',cli:'',q:'',ord:'margem',det:null};
+async function todos(t){let out=[],de=0;for(;;){const {data,error}=await sb.from(t).select('*').range(de,de+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out;de+=1000}}
+/* linhas de custo, na ordem da proposta do PCBOOT */
+const LINHAS=[['icms','ICMS'],['impostos','PIS, Cofins, CS e IR'],['comissao','Comissão'],['frete','Frete'],['fin','Custo financeiro'],['perda_ad','Perda adicional'],['chapas','Chapas'],['secundario','Material secundário'],['processos','Processos']];
+function montar(rows){D.L=rows.map(r=>{const n=k=>Number(r[k]||0);const o={...r,vprod:n('vprod'),qtd:n('qtd'),vun:n('vun'),tem:r.proposta!=null};
+  o.prev={};o.real={};let sp=0,sr=0;LINHAS.forEach(([k])=>{o.prev[k]=n('prev_'+k);o.real[k]=n('real_'+k);sp+=o.prev[k];sr+=o.real[k]});
+  o.mp=o.tem?o.vprod-sp:null;o.mr=o.tem?o.vprod-sr:null;o.semfin=o.tem&&!r.titulos;o.mes=(r.data||'').slice(0,7);return o});
+  const ms=[...new Set(D.L.map(o=>o.mes))].sort();if(!V.mes)V.mes=ms[ms.length-1]||''}
+function filtrados(){const q=norm(V.q).trim();return D.L.filter(o=>(!V.mes||o.mes===V.mes)&&(!V.cli||o.cliente===V.cli)&&(!q||String(o.ft).includes(q)||String(o.numero).includes(q)||norm(o.cliente).includes(q)))}
+function soma(l){const s={fat:0,fatp:0,mp:0,mr:0,n:l.length,np:0,neg:0,prev:{},real:{}};LINHAS.forEach(([k])=>{s.prev[k]=0;s.real[k]=0});
+  l.forEach(o=>{s.fat+=o.vprod;if(o.tem){s.fatp+=o.vprod;s.np++;s.mp+=o.mp;s.mr+=o.mr;if(o.mr<0)s.neg++;LINHAS.forEach(([k])=>{s.prev[k]+=o.prev[k];s.real[k]+=o.real[k]})}});return s}
+function agrupa(l,chave){const g=new Map();l.forEach(o=>{const k=chave(o);if(!g.has(k))g.set(k,[]);g.get(k).push(o)});return [...g.entries()].map(([k,v])=>({k,l:v,s:soma(v)}))}
+function ordena(gs){const f={margem:g=>g.s.fatp?g.s.mr/g.s.fatp:99,fat:g=>-g.s.fat,dif:g=>g.s.mr-g.s.mp}[V.ord];return gs.sort((a,b)=>f(a)-f(b))}
+const barra=pct=>{if(pct==null||!isFinite(pct))return '';const w=Math.min(100,Math.abs(pct)*2.5);return `<div class="bar"><i style="width:${w}%;background:${pct<0?'var(--bad)':'var(--ok)'}"></i></div>`};
+function topo(){return `<div class="head"><div class="wrap"><div class="brand"><b>FERMANI</b><span class="pill">${D.papel==='gestor'?'GESTOR':'FINANCEIRO'}</span></div>
+ <h1>Resultado por nota e por item</h1><div class="hi">Previsto na proposta efetivada do PCBOOT × realizado na nota fiscal · ${esc(D.eu)} · <button class="btn" style="padding:2px 8px;background:none;border-color:var(--head-muted)" data-act="recarrega">atualizar</button> <a href="index.html">voltar ao CRM</a></div></div></div>`}
+function filtrosHtml(){const ms=[...new Set(D.L.map(o=>o.mes))].sort().reverse(),cs=[...new Set(D.L.filter(o=>!V.mes||o.mes===V.mes).map(o=>o.cliente).filter(Boolean))].sort();
+ const mesN=m=>{const [a,b]=m.split('-');return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+b-1]+'/'+a};
+ return `<div class="card filtros"><div class="field"><label for="fm">Mês</label><select id="fm" class="sel">${ms.map(m=>`<option value="${m}"${m===V.mes?' selected':''}>${mesN(m)}</option>`).join('')}</select></div>
+ <div class="field"><label for="fc">Cliente</label><select id="fc" class="sel"><option value="">Todos</option>${cs.map(c=>`<option${c===V.cli?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
+ <div class="field"><label for="fq">F.T., NF ou cliente</label><input id="fq" class="txt" value="${esc(V.q)}" placeholder="Ex.: 28983 ou 14195" inputmode="search" autocomplete="off"></div>
+ <div class="field"><label for="fo">Ordenar por</label><select id="fo" class="sel">${[['margem','Menor margem real primeiro'],['dif','Maior queda × previsto'],['fat','Maior faturamento']].map(([k,t])=>`<option value="${k}"${k===V.ord?' selected':''}>${t}</option>`).join('')}</select></div></div>`}
+function kpis(s){const cob=s.fat?s.fatp/s.fat*100:0,pr=s.fatp?s.mp/s.fatp*100:null,re=s.fatp?s.mr/s.fatp*100:null;
+ return `<div class="kpis">
+ <div class="kpi"><span>Faturamento (sem IPI)</span><b>R$ ${R0(s.fat)}</b><small>${s.n} itens de nota</small></div>
+ <div class="kpi"><span>Com proposta lida</span><b>${P(cob)}</b><small>R$ ${R0(s.fatp)} · ${s.np} itens</small></div>
+ <div class="kpi"><span>Margem prevista</span><b>R$ ${R0(s.mp)}</b><small>${P(pr)} da receita</small></div>
+ <div class="kpi"><span>Margem realizada</span><b class="${cls(s.mr)}">R$ ${R0(s.mr)}</b><small>${P(re)} da receita</small></div>
+ <div class="kpi"><span>Realizado × previsto</span><b class="${cls(s.mr-s.mp)}">${s.mr-s.mp>=0?'+':''}R$ ${R0(s.mr-s.mp)}</b><small>${s.neg} itens com margem negativa</small></div></div>`}
+function tabela(gs,cab,col){const t=soma(gs.flatMap(g=>g.l));
+ return `<div class="table"><table><thead><tr>${cab.map((c,i)=>`<th${i<col?' class="l"':''}>${c}</th>`).join('')}<th>Faturamento</th><th>Margem prevista</th><th>Margem real</th><th>% real</th><th class="l"></th><th>Dif. R$</th></tr></thead><tbody>
+ ${gs.map(g=>{const s=g.s,pr=s.fatp?s.mr/s.fatp*100:null;return `<tr class="click" data-act="det" data-v="${esc(g.k)}">${g.c.map((x,i)=>`<td${i<col?' class="l"':''}>${x}</td>`).join('')}<td>${R(s.fat)}</td><td>${s.np?R(s.mp):'–'}</td><td class="${s.np?cls(s.mr):''}">${s.np?R(s.mr):'<span class="tag warn">sem proposta</span>'}</td><td class="${cls(pr)}">${P(pr)}</td><td class="l">${barra(pr)}</td><td class="${s.np?cls(s.mr-s.mp):''}">${s.np?R(s.mr-s.mp):'–'}</td></tr>`}).join('')}</tbody>
+ <tfoot><tr><td class="l" colspan="${cab.length}">Total</td><td>${R(t.fat)}</td><td>${R(t.mp)}</td><td class="${cls(t.mr)}">${R(t.mr)}</td><td>${P(t.fatp?t.mr/t.fatp*100:null)}</td><td></td><td class="${cls(t.mr-t.mp)}">${R(t.mr-t.mp)}</td></tr></tfoot></table></div>`}
+function telaNF(l){const gs=ordena(agrupa(l,o=>o.numero));gs.forEach(g=>{const o=g.l[0];g.c=[esc(g.k),dm(o.data),esc(o.cliente||'–'),g.l.length+(g.l.length>1?' itens':' item'),g.l.some(x=>x.preco_status==='preco_diferente')?'<span class="tag warn">preço ≠ proposta</span>':g.l.some(x=>!x.tem)?'<span class="tag">falta proposta</span>':g.l.some(x=>x.semfin)?'<span class="tag">sem antecipação</span>':'']});
+ return tabela(gs,['NF','Data','Cliente','Itens','Aviso'],5)}
+function telaFT(l){const gs=ordena(agrupa(l,o=>String(o.ft)));gs.forEach(g=>{const o=g.l[0];g.c=['F.T. '+esc(g.k),esc(o.cliente||'–'),o.tem?'Nº '+o.proposta+(o.proposta_efetivada?' *':'')+' · '+dm(o.proposta_data):'<span class="tag warn">ler no PCBOOT</span>',R0(g.l.reduce((a,x)=>a+x.qtd,0)),new Set(g.l.map(x=>x.numero)).size]});
+ return tabela(gs,['Item (F.T.)','Cliente','Proposta','Qtde','NFs'],3)}
+function telaCli(l){const gs=ordena(agrupa(l,o=>o.cliente||'–'));gs.forEach(g=>{g.c=[esc(g.k),new Set(g.l.map(x=>x.numero)).size,new Set(g.l.map(x=>x.ft)).size]});return tabela(gs,['Cliente','NFs','Itens'],1)}
+function telaAlertas(l){const a=[];
+ l.filter(o=>o.tem&&o.mr<0).forEach(o=>a.push(['bad',`F.T. ${o.ft} na NF ${o.numero}: margem real negativa (R$ ${R(o.mr)}).`,o.numero]));
+ l.filter(o=>o.preco_status==='preco_diferente').forEach(o=>a.push(['warn',`F.T. ${o.ft} na NF ${o.numero}: preço da nota R$ ${R(o.vun)} diferente da proposta efetivada Nº ${o.efetivada_num||'–'} (R$ ${R(o.preco_efetivada)}). Usei a proposta Nº ${o.proposta} (R$ ${R(o.preco_proposta)}).`,o.numero]));
+ const sp=agrupa(l.filter(o=>!o.tem),o=>String(o.ft)).sort((x,y)=>y.s.fat-x.s.fat);
+ if(sp.length)a.push(['info',`${sp.length} itens ainda sem proposta lida no PCBOOT (R$ ${R0(sp.reduce((t,g)=>t+g.s.fat,0))}): ${sp.slice(0,20).map(g=>'F.T. '+g.k).join(', ')}${sp.length>20?'…':''}.`,null]);
+ const sf=l.filter(o=>o.semfin);if(sf.length)a.push(['info',`${new Set(sf.map(o=>o.numero)).size} NFs sem título na planilha de custo financeiro: o custo financeiro real ficou zero nelas (não antecipadas ou planilha ainda não atualizada).`,null]);
+ return a.length?a.map(([t,m,nf])=>`<div class="card"${nf?` data-act="det" data-v="${esc(nf)}" style="cursor:pointer"`:''}><span class="tag ${t==='info'?'':t}">${t==='bad'?'Prejuízo':t==='warn'?'Preço':'Aviso'}</span> ${esc(m)}</div>`).join(''):'<div class="card"><div class="sub">Nenhum alerta neste filtro.</div></div>'}
+function detalhe(){const k=V.det;let l=D.L.filter(o=>V.tab==='ft'?String(o.ft)===k:V.tab==='cli'?(o.cliente||'–')===k:o.numero===k);if(V.tab!=='nf')l=l.filter(o=>!V.mes||o.mes===V.mes);
+ const s=soma(l),tit=V.tab==='ft'?'F.T. '+k:V.tab==='cli'?k:'NF '+k;
+ const linha=([key,nome])=>{const p=s.prev[key],r=s.real[key],d=r-p;return `<tr><td class="l">${nome}</td><td>${R(p)}</td><td>${R(r)}</td><td class="${d>0.005?'neg':d<-0.005?'pos':''}">${Math.abs(d)<0.005?'–':(d>0?'+':'')+R(d)}</td></tr>`};
+ const rec=s.fatp;
+ return `<div class="det" data-act="fechar"><div class="pane" data-stop="1"><button class="x" data-act="fechar">Fechar</button>
+ <div><div class="sec">${V.tab==='nf'?'Nota fiscal':V.tab==='ft'?'Item':'Cliente'}</div><h1 style="margin:2px 0">${esc(tit)}</h1><div class="sub">${esc([...new Set(l.map(o=>o.cliente))].join(', '))}</div></div>
+ ${s.np<s.n?`<div class="alert">${s.n-s.np} de ${s.n} itens sem proposta lida no PCBOOT: ficam fora da margem.</div>`:''}
+ <div class="table"><table><thead><tr><th class="l">Linha</th><th>Previsto (PCBOOT)</th><th>Realizado</th><th>Diferença</th></tr></thead><tbody>
+ <tr><td class="l"><b>Receita (sem IPI)</b></td><td>${R(rec)}</td><td>${R(rec)}</td><td>–</td></tr>
+ ${LINHAS.map(linha).join('')}</tbody><tfoot><tr><td class="l">Margem</td><td>${R(s.mp)} (${P(rec?s.mp/rec*100:null)})</td><td class="${cls(s.mr)}">${R(s.mr)} (${P(rec?s.mr/rec*100:null)})</td><td class="${cls(s.mr-s.mp)}">${(s.mr-s.mp>=0?'+':'')+R(s.mr-s.mp)}</td></tr></tfoot></table></div>
+ <div class="sec">Itens</div><div class="table"><table><thead><tr><th class="l">NF</th><th class="l">F.T.</th><th>Qtde</th><th>Preço NF</th><th>Preço proposta</th><th class="l">Proposta</th><th>Margem prev.</th><th>Margem real</th></tr></thead><tbody>
+ ${l.map(o=>`<tr><td class="l">${esc(o.numero)}</td><td class="l">${o.ft}</td><td>${R0(o.qtd)}</td><td>${R(o.vun)}</td><td>${o.tem?R(o.preco_proposta):'–'}</td><td class="l">${o.tem?'Nº '+o.proposta+(o.proposta_efetivada?' *':'')+(o.preco_status==='preco_diferente'?' <span class="tag warn">preço ≠</span>':''):'<span class="tag warn">ler no PCBOOT</span>'}</td><td>${o.tem?R(o.mp):'–'}</td><td class="${o.tem?cls(o.mr):''}">${o.tem?R(o.mr):'–'}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card sub"><b>De onde vem cada número.</b> Previsto: percentuais e custos da proposta efetivada (* no PCBOOT, Formação de preço), aplicados à receita da nota. Realizado: ICMS, PIS e Cofins destacados no XML da nota; CS e IR pelo percentual da proposta; comissão do cadastro (proposta); frete 2% (DRE); custo financeiro da planilha "Custos financeiros por duplicata", rateado pelos itens da nota; material secundário pelas últimas notas de compra (planilha Materiais por FT) quando já conferido; chapas e processos ainda pela proposta, até entrarem a baixa de chapa e os apontamentos.${l.some(o=>o.sec_real_fonte)?' Material secundário real: '+esc([...new Set(l.map(o=>o.sec_real_fonte).filter(Boolean))].join('; '))+'.':''}${l.some(o=>o.titulos)?' Títulos: '+esc([...new Set(l.map(o=>o.titulos).filter(Boolean))].join(', '))+'.':''}</div>
+ </div></div>`}
+function render(){const l=filtrados(),s=soma(l);
+ const corpo=V.tab==='nf'?telaNF(l):V.tab==='ft'?telaFT(l):V.tab==='cli'?telaCli(l):telaAlertas(l);
+ $('app').innerHTML=topo()+`<div class="main wrap">${filtrosHtml()}${kpis(s)}
+ <div class="tabs" role="group" aria-label="Visão">${[['nf','Por nota fiscal'],['ft','Por item (F.T.)'],['cli','Por cliente'],['al','Alertas']].map(([k,t])=>`<button data-act="tab" data-v="${k}" aria-pressed="${V.tab===k}">${t}</button>`).join('')}<button class="btn" data-act="csv" style="margin-left:auto">Baixar planilha</button></div>
+ ${corpo}
+ <div class="sub">Atualizado às ${new Date(D.carregado).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}. Valores sem IPI. Revenda (IF BOX), amostras, remessas e devoluções ficam fora.</div></div>${V.det!=null?detalhe():''}`}
+function csv(){const l=filtrados(),c=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},n=x=>x==null?'':String(Math.round(x*100)/100).replace('.',',');
+ const cab=['NF','Data','Cliente','F.T.','Qtde','Preço NF','Proposta','Preço proposta','Faturamento'].concat(LINHAS.flatMap(([,t])=>[t+' prev.',t+' real'])).concat(['Margem prevista','Margem real']);
+ const q=[cab.join(';')];l.forEach(o=>q.push([o.numero,dm(o.data),o.cliente,o.ft,n(o.qtd),n(o.vun),o.proposta||'',n(o.preco_proposta),n(o.vprod)].concat(LINHAS.flatMap(([k])=>[n(o.prev[k]),n(o.real[k])])).concat([n(o.mp),n(o.mr)]).map(c).join(';')));
+ const blob=new Blob(['\ufeff'+q.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='resultado_fermani_'+(V.mes||'tudo')+'.csv';document.body.appendChild(a);a.click();a.remove()}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='fechar'&&e.target.closest('[data-stop]')&&!e.target.closest('.x'))return;const a=b.dataset.act,v=b.dataset.v;
+ if(a==='tab'){V.tab=v;V.det=null;render()}else if(a==='det'){V.det=v;render()}else if(a==='fechar'){V.det=null;render()}else if(a==='csv')csv();else if(a==='recarrega'){await carregar();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.det!=null){V.det=null;render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='fm'){V.mes=t.value;V.cli=''}else if(t.id==='fc')V.cli=t.value;else if(t.id==='fo')V.ord=t.value;else return;render()});
+let tq=null;document.addEventListener('input',e=>{if(e.target.id!=='fq')return;clearTimeout(tq);tq=setTimeout(()=>{V.q=e.target.value;render();const f=$('fq');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}},350)});
+async function carregar(){montar(await todos('res_resultado'));D.carregado=Date.now()}
+const msg=(t,s,link)=>{$('app').innerHTML=`<div class="head"><div class="wrap"><div class="brand"><b>FERMANI</b></div><h1>${t}</h1></div></div><div class="main wrap"><div class="card"><div class="sub">${s}</div>${link?`<p><a class="btn" href="${link[0]}">${link[1]}</a></p>`:''}</div></div>`};
+(async()=>{if(!window.supabase||!CFG.supabaseUrl)return msg('Não abriu','Falha ao carregar. Confira a internet e recarregue a página.');
+ sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);const {data:ss}=await sb.auth.getSession();
+ if(!ss||!ss.session)return msg('Entre primeiro','Entre no CRM com o seu e-mail e senha. Depois você volta direto para esta tela.',['index.html','Entrar no CRM']);
+ const {data:p,error:pe}=await sb.rpc('meu_perfil');if(pe||!p||!p.length||!['gestor','financeiro'].includes(p[0].papel))return msg('Sem acesso','Esta tela é só da gestão e do financeiro.',['index.html','Voltar ao CRM']);
+ D.eu=p[0].nome;D.papel=p[0].papel;
+ try{await carregar()}catch(e){console.error(e);return msg('Não carregou','Não foi possível buscar os dados. Confira a internet e recarregue a página.')}
+ render()})();
+})();
+</script>
+</body></html>
