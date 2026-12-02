@@ -73,6 +73,7 @@ async function carregar() {
   if (S.papel === 'gestor' || S.papel === 'suporte') { try { S.prog = await todos('programacao'); } catch (e) { S.prog = []; } try { S.prel = await todos('pcp_relatorio'); } catch (e) { S.prel = []; } }
   if (S.papel === 'gestor') { try { S.real = await todos('programacao_real'); } catch (e) { S.real = []; } }
   if (S.papel === 'gestor' || S.papel === 'suporte') { try { S.apont = await todos('apontamentos'); S.apontEm = new Date(); } catch (e) { S.apont = []; } }
+  await varalCarregar();
   FX = null; COB = null; VALIT = null; S.carregado = true;
 }
 const gestor = () => S.papel === 'gestor';
@@ -328,6 +329,84 @@ async function resolverAviso(id) {
   if (error) { toast('Não foi possível marcar. Tente de novo.'); return; }
   const a = (S.avisos || []).find(x => x.id === id); if (a) a.status = 'resolvido'; toast('Aviso resolvido. Obrigado!');
 }
+
+/* ---------- varal de clientes (decisão de 02/12/2026) ----------
+   Clientes antigos do PCBOOT sem vendedor no CRM ficam no varal. O vendedor pega ("Pegue o seu"), tem 7 dias úteis
+   para registrar o contato e pedir a transferência; a Carla transfere no PCBOOT depois do e-mail e marca no app.
+   Limite de 10 por vendedor. Sem contato no prazo, o cliente volta ao varal e fica bloqueado 30 dias para quem o pegou.
+   Regras no banco (funções varal_*); o vendedor só vê telefone e e-mail do que pegou. */
+const CARLA_EMAIL = 'vendas@fermaniembalagens.com.br';
+async function varalCarregar() {
+  try { const c = await sb.from('varal_config').select('*').eq('id', 1).single(); S.varalCfg = c.data || null; } catch (e) { S.varalCfg = null; }
+  try { S.varalMeus = await todos('varal', q => q.neq('status', 'disponivel')); } catch (e) { S.varalMeus = []; }
+}
+const varalAberto = () => !!(S.varalCfg && S.varalCfg.inicio && S.varalCfg.inicio <= hoje());
+const varalMeusAtivos = () => (S.varalMeus || []).filter(v => v.pego_por === S.eu && ['pego', 'pedido'].includes(v.status));
+function diasUteisAte(d) { if (!d) return 0; let n = 0; const a = new Date(hoje() + 'T12:00'), b = new Date(d + 'T12:00'); while (a < b) { a.setDate(a.getDate() + 1); if (a.getDay() % 6) n++; } return n; }
+function blocoVaral() {
+  if (suporte()) { const p = (S.varalMeus || []).filter(v => v.status === 'pedido'); return p.length ? `<button class="alert" data-act="varal" style="text-align:left;font:inherit;color:inherit"><span class="lbl">🧺 VARAL · ${p.length} ${p.length === 1 ? 'PEDIDO' : 'PEDIDOS'} DE TRANSFERÊNCIA</span><span class="txt">Confira o e-mail do vendedor, transfira no PCBOOT e marque "Transferido".</span></button>` : ''; }
+  if (!gestor() && !varalAberto()) return '';
+  const m = varalMeusAtivos(), lim = (S.varalCfg && S.varalCfg.limite) || 10;
+  const venc = m.filter(v => v.status === 'pego' && diasUteisAte(v.prazo) <= 2).length;
+  return `<button class="card" data-act="varal" style="border-left:4px solid var(--gold)"><div class="row"><span class="name">🧺 Varal de clientes${gestor() && !varalAberto() ? ' <span class="tag p">não publicado</span>' : ''}</span><b class="num">abrir</b></div>
+   <div class="sub">${gestor() ? 'Clientes antigos disponíveis para os vendedores. Acompanhe quem pegou e defina a data de início.' : `Pegue o seu: ${m.length} de ${lim} com você${venc ? ` · <b style="color:var(--bad)">${venc} vencendo</b>` : ''}.`}</div></button>`;
+}
+function telaVaral() {
+  const lista = S.varalLista, q = norm(S.qvaral || ''), cfg = S.varalCfg || {}, lim = cfg.limite || 10;
+  const m = varalMeusAtivos();
+  let disp = (lista || []).filter(v => !q || norm(v.nome).includes(q) || norm(v.cidade).includes(q));
+  const cidadeTag = v => `${esc(titulo(v.cidade || ''))}${v.uf ? '/' + esc(v.uf) : ''}`;
+  const meuCard = v => { const du = diasUteisAte(v.prazo);
+    return `<div class="card${v.status === 'pego' && du <= 1 ? ' over' : ''}"><div class="row"><span class="name">${esc(v.nome)}</span>${v.status === 'pedido' ? '<span class="tag ok">Aguardando Carla</span>' : `<span class="tag${du <= 2 ? ' bad' : ' p'}">${du <= 0 ? 'vence hoje' : du + (du === 1 ? ' dia útil' : ' dias úteis')}</span>`}</div>
+     <div class="sub">${cidadeTag(v)} · cód. ${esc(v.codigo)}${v.razao ? ' · ' + esc(v.razao) : ''}</div>
+     <div class="txt">${esc([v.contato, v.telefone, v.email].filter(Boolean).join(' · ') || 'Sem contato no cadastro')}</div>
+     ${v.contato_em ? `<div class="sub">✔ Contato em ${dm(String(v.contato_em).slice(0, 10))} por ${esc(v.contato_canal || '')} com ${esc(v.contato_falou || '')}${v.contato_obs ? ' · ' + esc(v.contato_obs) : ''}</div>` : ''}
+     ${v.status === 'pego' ? `${acoes(v.nome, v.cidade, v.uf, v.telefone)}<div class="confirm" style="margin-top:8px">${!v.contato_em ? `<button class="btn sm" data-act="varalreg" data-ref="${esc(v.codigo)}">Registrar contato</button>` : `<button class="btn gold sm" data-act="varalpedir" data-ref="${esc(v.codigo)}">Pedir transferência</button>`}<button class="btn ghost sm" data-act="varaldev" data-ref="${esc(v.codigo)}">Devolver</button></div>` : ''}
+     ${S.varalReg === v.codigo ? `<div class="field" style="margin-top:8px"><label>Canal</label><select id="vr_canal">${CANAIS.map(c => `<option>${c}</option>`).join('')}</select></div><div class="field"><label for="vr_falou">Falou com</label><input id="vr_falou" placeholder="Nome e cargo"></div><div class="field"><label for="vr_obs">O que foi conversado</label><textarea id="vr_obs" placeholder="Interesse, produtos, próximo passo"></textarea></div><div class="confirm"><button class="btn sm" data-act="varalsalva" data-ref="${esc(v.codigo)}">Salvar contato</button><button class="btn ghost sm" data-act="varalcanc">Cancelar</button></div>` : ''}</div>`; };
+  const pedCard = v => `<div class="card"><div class="row"><span class="name">${esc(v.nome)}</span><span class="tag p">${esc(titulo(v.pego_por || ''))}</span></div><div class="sub">cód. ${esc(v.codigo)} · ${cidadeTag(v)} · pedido em ${dm(String(v.pedido_em || '').slice(0, 10))}</div>
+    <div class="txt">Contato em ${dm(String(v.contato_em || '').slice(0, 10))} por ${esc(v.contato_canal || '')} com ${esc(v.contato_falou || '')}${v.contato_obs ? ' · ' + esc(v.contato_obs) : ''}</div>
+    <div class="confirm" style="margin-top:8px"><button class="btn sm" data-act="varaltransf" data-ref="${esc(v.codigo)}">Transferido no PCBOOT</button></div></div>`;
+  if (suporte()) { const p = (S.varalMeus || []).filter(v => v.status === 'pedido');
+    return head(topo(`<button class="back" data-act="voltar">${svg('back')} Voltar</button><h1>Varal · transferências</h1>`)) + `<div class="main"><p class="note">Só transfira no PCBOOT depois de receber o e-mail do vendedor. Ao marcar aqui, o cliente entra na carteira dele no app.</p>${p.length ? p.map(pedCard).join('') : '<div class="empty"><b>Nenhum pedido de transferência</b></div>'}</div>`; }
+  const g = gestor(), todosV = S.varalMeus || [];
+  const painel = g ? (() => { const por = {}; todosV.forEach(v => { if (!['pego', 'pedido', 'transferido'].includes(v.status)) return; const k = v.pego_por || '–'; por[k] = por[k] || { pego: 0, pedido: 0, transferido: 0 }; por[k][v.status]++; });
+    return `<div class="card"><div class="row"><span class="name">Início do varal</span><span class="tag${varalAberto() ? ' ok' : ' p'}">${cfg.inicio ? (varalAberto() ? 'aberto desde ' : 'começa em ') + dmy(cfg.inicio) : 'sem data'}</span></div>
+     <div class="field" style="margin-top:8px"><label for="vr_ini">Data de início (os vendedores só veem a partir dela)</label><input id="vr_ini" type="date" value="${esc(cfg.inicio || '')}"></div>
+     <div class="confirm"><button class="btn sm" data-act="varalini">Salvar data</button>${cfg.inicio ? '<button class="btn ghost sm" data-act="varalfecha">Tirar a data (fecha o varal)</button>' : ''}</div>
+     <div class="sub" style="margin-top:6px">Limite ${lim} por vendedor · prazo ${cfg.dias_uteis || 7} dias úteis · bloqueio ${cfg.carencia_dias || 30} dias.</div></div>
+     <div class="sec">Quem pegou</div>${Object.keys(por).length ? Object.entries(por).map(([k, x]) => `<div class="card"><div class="row"><span class="name">${esc(titulo(k))}</span><span class="sub">${x.pego} com ele(a) · ${x.pedido} aguardando Carla · ${x.transferido} transferidos</span></div></div>`).join('') : '<p class="note">Ninguém pegou cliente ainda.</p>'}
+     ${todosV.filter(v => v.status === 'pedido').length ? '<div class="sec gold">Pedidos de transferência</div>' + todosV.filter(v => v.status === 'pedido').map(pedCard).join('') : ''}`; })() : '';
+  return head(topo(`<button class="back" data-act="voltar">${svg('back')} Voltar</button><div class="hi">Clientes antigos sem vendedor</div><h1>🧺 Varal de clientes</h1>
+    <div class="kpis"><div class="kpi gold"><strong>${lista ? lista.length : '…'}</strong><span>no varal</span></div><div class="kpi"><strong>${m.length}/${lim}</strong><span>com você</span></div><div class="kpi"><strong>${(S.varalMeus || []).filter(v => v.pego_por === S.eu && v.status === 'transferido').length}</strong><span>já são seus</span></div></div>`)) +
+  `<div class="main">${painel}
+   ${!g ? `<details class="eqd"><summary>Como funciona</summary><div class="txt">1. Toque em <b>Pegue o seu</b>: o cliente sai do varal e o telefone e o e-mail aparecem para você.<br>2. Você tem <b>${cfg.dias_uteis || 7} dias úteis</b> para fazer o contato e registrar aqui.<br>3. Depois toque em <b>Pedir transferência</b>: o app abre o e-mail para a Carla e avisa ela no CRM.<br>4. A Carla transfere no PCBOOT e o cliente passa para a sua carteira.<br>Sem contato registrado no prazo, ele volta ao varal e fica bloqueado para você por ${cfg.carencia_dias || 30} dias. Máximo de ${lim} clientes do varal ao mesmo tempo.</div></details>` : ''}
+   ${m.length ? `<div class="sec">Com você · ${m.length}</div>` + m.sort((a, b) => (a.prazo || '') < (b.prazo || '') ? -1 : 1).map(meuCard).join('') : ''}
+   <div class="sec gold">Disponíveis · ${disp.length}</div>
+   <div class="search"><input id="qvaral" type="search" placeholder="Nome ou cidade" value="${esc(S.qvaral || '')}" aria-label="Filtrar varal"></div>
+   ${!lista ? '<div class="empty"><b>Carregando o varal…</b></div>' : !disp.length ? '<div class="empty"><b>Nenhum cliente disponível</b></div>' : ''}
+   ${disp.slice(0, 120).map(v => `<div class="card"><div class="row"><span class="name">${esc(v.nome)}</span>${v.bloqueado_ate ? `<span class="tag bad">bloqueado até ${dm(v.bloqueado_ate)}</span>` : (g ? '' : `<button class="btn gold sm" data-act="varalpega" data-ref="${esc(v.codigo)}"${m.length >= lim ? ' disabled' : ''}>Pegue o seu</button>`)}</div><div class="sub">${cidadeTag(v)}${g && v.vend_antigo ? ' · antes com ' + esc(titulo(v.vend_antigo)) : ''}</div></div>`).join('')}
+   ${disp.length > 120 ? '<p class="note">Mostrando 120. Use a busca para achar os outros.</p>' : ''}</div>`;
+}
+async function abrirVaral() { S.varalLista = null; S.varalReg = null; ir({ t: 'varal' }); await varalCarregar(); const r = await sb.rpc('varal_lista'); S.varalLista = r.error ? [] : r.data; S._keep = true; render(); }
+async function acaoVaral(a, b) {
+  const cod = b.dataset.ref, rpc = async (fn, args) => { const r = await sb.rpc(fn, args); const msg = r.error ? r.error.message : r.data; if (msg !== 'ok') { toast(msg || 'Não foi possível.'); return false; } return true; };
+  if (a === 'varalpega') { if (await rpc('varal_pegar', { p_codigo: cod })) { toast('É seu! Você tem 7 dias úteis para o contato.'); await abrirVaral(); } }
+  else if (a === 'varalreg') { S.varalReg = cod; S._keep = true; render(); }
+  else if (a === 'varalcanc') { S.varalReg = null; S._keep = true; render(); }
+  else if (a === 'varalsalva') { const falou = val('vr_falou'), obs = val('vr_obs'); if (!falou || !obs) { toast('Preencha com quem falou e o que foi conversado.'); return; }
+    if (await rpc('varal_registrar', { p_codigo: cod, p_canal: val('vr_canal'), p_falou: falou, p_obs: obs })) { toast('Contato registrado. Agora peça a transferência.'); await abrirVaral(); } }
+  else if (a === 'varalpedir') { const v = (S.varalMeus || []).find(x => x.codigo === cod);
+    if (await rpc('varal_pedir', { p_codigo: cod })) {
+      const assunto = `Transferência de cliente do varal: ${v ? v.nome : ''} (cód. ${cod})`;
+      const corpo = `Olá, Carla.\n\nPeço a transferência do cliente ${v ? v.nome : ''} (código ${cod}${v && v.cidade ? ', ' + titulo(v.cidade) : ''}) para a minha carteira no PCBOOT.\n\nContato feito em ${v && v.contato_em ? dmy(String(v.contato_em).slice(0, 10)) : ''} por ${v ? v.contato_canal || '' : ''} com ${v ? v.contato_falou || '' : ''}.\nResumo: ${v ? v.contato_obs || '' : ''}\n\nObrigado(a),\n${titulo(S.eu)}`;
+      location.href = `mailto:${CARLA_EMAIL}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+      toast('Pedido enviado. Mande o e-mail que abriu para a Carla.'); await abrirVaral(); } }
+  else if (a === 'varaldev') { if (!confirm('Devolver este cliente ao varal? Ele fica bloqueado para você por 30 dias.')) return; if (await rpc('varal_devolver', { p_codigo: cod })) { toast('Cliente devolvido ao varal.'); await abrirVaral(); } }
+  else if (a === 'varaltransf') { if (await rpc('varal_transferir', { p_codigo: cod })) { toast('Transferido. O vendedor já vê o cliente na carteira.'); await varalCarregar(); try { S.clientes = await todos('clientes'); } catch (e) {} S._keep = true; render(); } }
+  else if (a === 'varalini' || a === 'varalfecha') { const ini = a === 'varalini' ? val('vr_ini') : null; if (a === 'varalini' && !ini) { toast('Escolha a data.'); return; }
+    const { error } = await sb.from('varal_config').update({ inicio: ini }).eq('id', 1); if (error) { toast('Não foi possível salvar: ' + error.message); return; }
+    S.varalCfg = Object.assign(S.varalCfg || {}, { inicio: ini }); toast(ini ? 'Varal começa em ' + dmy(ini) + '.' : 'Varal fechado.'); S._keep = true; render(); }
+}
 /* ---------- como funciona ---------- */
 /* ---------- cursos e treinamentos (decisão de 15/11/2026) ----------
    Cada treinamento tem público por departamento (tabela treinamentos). Quem está no público vê "Temos novidades",
@@ -488,7 +567,7 @@ function telaPend() {
   const vazio = !atr.length && !hj.length && !prox.length;
   return head(topo(`<div class="hi">${saud}, ${esc(primeiro(S.eu))}</div><h1>Pendências de hoje</h1>
     <div class="kpis"><div class="kpi"><strong>${nHj}</strong><span>para hoje</span></div><div class="kpi${nAtr ? ' bad' : ''}"><strong>${nAtr}</strong><span>atrasadas</span></div><div class="kpi gold"><strong>${nP}</strong><span>em prospecção</span></div></div>`)) +
-  `<div class="main">${blocoTrein()}${fernandinho()}${!gestor() ? cardTermometro(S.eu) : ''}<div class="chips" role="group" aria-label="Filtrar">${[['todas', 'Todas'], ['C', 'Carteira'], ['P', 'Prospecção e novos']].map(([k, t]) => `<button class="chip" data-act="filtro" data-v="${k}" aria-pressed="${f === k}">${t}</button>`).join('')}</div>
+  `<div class="main">${blocoTrein()}${fernandinho()}${!gestor() ? cardTermometro(S.eu) : ''}${blocoVaral()}<div class="chips" role="group" aria-label="Filtrar">${[['todas', 'Todas'], ['C', 'Carteira'], ['P', 'Prospecção e novos']].map(([k, t]) => `<button class="chip" data-act="filtro" data-v="${k}" aria-pressed="${f === k}">${t}</button>`).join('')}</div>
   ${blocoAvisos()}
   ${blocoCobranca()}
   ${(() => { const ea = itensAbertos(p => p.vendedor === S.eu).filter(x => x.s.atrasado); return ea.length ? `<div class="sec bad">Entregas atrasadas · ${ea.length}</div>` + ea.slice(0, 10).map(x => `<button class="card over" data-act="pedido" data-ref="${x.it.pedido}"><div class="row"><span class="name">${esc(nomeCli(x.p))}</span><span class="tag bad">Entrega ${dm(x.s.proxData)}</span></div><div class="txt">${esc(x.it.produto || '')} · saldo ${fmtQ(Math.max(x.s.saldo, 0))}</div><div class="sub">Pedido ${x.it.pedido} · O.F. ${esc(x.it.of)}</div></button>`).join('') : ''; })()}
@@ -696,7 +775,7 @@ function telaEquipe() {
   const conflitos = S.prosp.filter(p => !FIM.includes(p.etapa) && p.cnpj && S.clientes.some(c => c.resp !== p.vendedor && dig(c.cnpj).slice(0, 8) === dig(p.cnpj).slice(0, 8) && dig(p.cnpj).length >= 8));
   const ab = k => S.eqAberto && S.eqAberto[k] ? ' open' : '';
   return head(topo(`<div class="hi">Acompanhamento da equipe</div><h1>Equipe</h1>`)) +
-  `<div class="main">${dashTela()}
+  `<div class="main">${blocoVaral()}${dashTela()}
    ${conflitos.length ? `<div class="alert"><span class="lbl">PROSPECÇÃO EM CLIENTE DE OUTRO VENDEDOR · ${conflitos.length}</span>${conflitos.slice(0, 8).map(p => `<span class="txt">${esc(p.nome)} · ${esc(titulo(p.vendedor))}</span>`).join('')}</div>` : ''}
    <details class="eqd" data-k="cont"${ab('cont')}><summary>📞 Contatos, termômetro e férias · ${g.atr} retornos atrasados</summary><div style="display:flex;flex-direction:column;gap:10px"><div class="card"><div class="stats"><div class="stat"><span>Retornos atrasados</span><b style="color:var(--bad)">${g.atr}</b></div><div class="stat"><span>Contatos em 7 dias</span><b>${g.cont7}</b></div><div class="stat"><span>Prospecções ativas</span><b>${g.prosp}</b></div></div></div>${blocoCobrancaEquipe()}</div></details>
    <details class="eqd" data-k="trein"${ab('trein')}><summary>🎓 Cursos e treinamentos</summary>${blocoTreinEquipe()}</details>
@@ -978,7 +1057,7 @@ function telaEntregas() {
     <div class="sub">Pedido ${x.it.pedido} · O.F. ${esc(x.it.of)} · ${esc(primeiro(x.p.vendedor))}${x.it.fracionado ? ' · fracionada' : ''}</div></div></div></button>`;
   const bloco = (t, a, cls) => a.length ? `<div class="sec ${cls || ''}">${t} · ${a.length}</div>` + a.map(linha).join('') : '';
   return head(topo(`<div class="hi">Itens com saldo a entregar</div><h1>Entregas</h1><div class="kpis"><div class="kpi${atr.length ? ' bad' : ''}"><strong>${atr.length}</strong><span>atrasadas</span></div><div class="kpi"><strong>${prox7.length}</strong><span>próximos 7 dias</span></div><div class="kpi gold"><strong>${baixa.length}</strong><span>confirmar baixa</span></div></div>`)) +
-  `<div class="main">${blocoTrein()}${fernandinho()}${(() => { const pr = prontasExpedir().length, pc = pedidosFluxo().filter(x => x.completo).length; return pr ? `<button class="alert ok" data-act="fluxo" style="text-align:left;font:inherit;color:inherit"><span class="lbl">✅ ${pr} ${pr === 1 ? 'O.F. PRONTA' : 'O.F.s PRONTAS'} PARA EXPEDIR${pc ? ' · ' + pc + (pc === 1 ? ' PEDIDO COMPLETO' : ' PEDIDOS COMPLETOS') : ''}</span><span class="txt">A fábrica fechou a última máquina. Toque para ver e dar baixa.</span></button>` : ''; })()}<button class="card" data-act="fluxo" style="border-left:4px solid var(--petrol)"><div class="row"><span class="name">🏭 Fluxo das O.F.s na fábrica</span><b class="num">abrir</b></div><div class="sub">Cada O.F. máquina por máquina, pedidos completos e o que está rodando agora.</div></button><a class="card" href="expedicao.html" style="display:block;text-decoration:none;color:inherit;border-left:4px solid var(--gold)"><div class="row"><span class="name">📦 Expedição · caixas prontas e sobras</span><b class="num">abrir</b></div><div class="sub">Entradas da expedição, saldo pronto × faturado e etiqueta A4 das sobras.</div></a><div class="field"><label for="fvend">Vendedor</label><select id="fvend"><option value="">Todos</option>${vends.map(v => `<option value="${esc(v)}"${v === fv ? ' selected' : ''}>${esc(titulo(v))}</option>`).join('')}</select></div>
+  `<div class="main">${blocoTrein()}${fernandinho()}${(() => { const pr = prontasExpedir().length, pc = pedidosFluxo().filter(x => x.completo).length; return pr ? `<button class="alert ok" data-act="fluxo" style="text-align:left;font:inherit;color:inherit"><span class="lbl">✅ ${pr} ${pr === 1 ? 'O.F. PRONTA' : 'O.F.s PRONTAS'} PARA EXPEDIR${pc ? ' · ' + pc + (pc === 1 ? ' PEDIDO COMPLETO' : ' PEDIDOS COMPLETOS') : ''}</span><span class="txt">A fábrica fechou a última máquina. Toque para ver e dar baixa.</span></button>` : ''; })()}<button class="card" data-act="fluxo" style="border-left:4px solid var(--petrol)"><div class="row"><span class="name">🏭 Fluxo das O.F.s na fábrica</span><b class="num">abrir</b></div><div class="sub">Cada O.F. máquina por máquina, pedidos completos e o que está rodando agora.</div></button><a class="card" href="expedicao.html" style="display:block;text-decoration:none;color:inherit;border-left:4px solid var(--gold)"><div class="row"><span class="name">📦 Expedição · caixas prontas e sobras</span><b class="num">abrir</b></div><div class="sub">Entradas da expedição, saldo pronto × faturado e etiqueta A4 das sobras.</div></a>${blocoVaral()}<div class="field"><label for="fvend">Vendedor</label><select id="fvend"><option value="">Todos</option>${vends.map(v => `<option value="${esc(v)}"${v === fv ? ' selected' : ''}>${esc(titulo(v))}</option>`).join('')}</select></div>
    ${blocoAvisos()}
    ${bloco('Atrasadas', atr, 'bad')}${bloco('Confirmar baixa', baixa)}${bloco('Próximos 7 dias', prox7)}${bloco('Depois', depois)}
    ${!l.length ? '<div class="empty"><b>Nenhum item com saldo</b><span>Os itens entram com a importação do relatório de pedidos.</span></div>' : ''}
@@ -1313,6 +1392,7 @@ function render() {
     else if (v && v.t === 'fluxo') html = telaFluxo();
     else if (v && v.t === 'cobranca') html = telaCobranca(v.vend);
     else if (v && v.t === 'termo') html = telaTermometro(v.vend);
+    else if (v && v.t === 'varal') html = telaVaral();
     else html = ({ pend: telaPend, cart: telaCarteira, busca: telaBusca, ped: telaPedidos, num: gestor() ? telaEquipe : telaNumeros, entregas: telaEntregas, nfs: telaNFs, prog: veTudo() ? telaProg : telaPend })[S.tab]();
     const abas = suporte() ? [['entregas', 'truck', 'Entregas'], ['ped', 'box', 'Pedidos'], ['nfs', 'doc', 'Notas fiscais'], ['prog', 'cog', 'PCP']]
       : [['pend', 'cal', 'Pendências'], ['cart', 'users', 'Carteira'], ['busca', 'search', 'Buscar'], ['ped', 'box', 'Pedidos'], ['num', 'chart', gestor() ? 'Equipe' : 'Números']].concat(gestor() ? [['prog', 'cog', 'PCP']] : []);
@@ -1361,6 +1441,8 @@ document.addEventListener('click', async e => {
   else if (a === 'cancexc') { S.confNF = null; S._keep = true; render(); }
   else if (['frac', 'baixar', 'desfazbaixa', 'ligar', 'excnf', 'var', 'importxml'].includes(a)) { await acaoPedidos(a, b); }
   else if (a === 'avisook') { await resolverAviso(b.dataset.ref); }
+  else if (a === 'varal') await abrirVaral();
+  else if (a.startsWith('varal')) await acaoVaral(a, b);
   else if (a === 'cobranca') { S.fcob = 'atras'; S.qcob = ''; ir({ t: 'cobranca', vend: v || S.eu }); }
   else if (a === 'fcob') { S.fcob = v; S._keep = true; render(); }
   else if (a === 'termo') ir({ t: 'termo', vend: v || S.eu });
@@ -1397,6 +1479,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'qcob') { S.qcob = e.target.value; S._keep = true; render(); }
   if (e.target.id === 'qrel') { S.qrel = e.target.value; S._keep = true; render(); }
   if (e.target.id === 'qfx') { S.qfx = e.target.value; S._keep = true; render(); }
+  if (e.target.id === 'qvaral') { S.qvaral = e.target.value; S._keep = true; render(); }
 });
 document.addEventListener('toggle', e => { const t = e.target; if (t && t.classList && t.classList.contains('eqd')) { S.eqAberto = S.eqAberto || {}; S.eqAberto[t.dataset.k] = t.open; } }, true);
 document.addEventListener('change', async e => {
