@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Pedido de venda · Fermani</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Via do pedido para o cliente. Dados em pedido_vias (cada vendedor vê só os seus). Padrão visual Fermani (verde). */
+:root{--verde:#1E5B2E;--verde-claro:#E8F2E8;--txt:#333;--linha:#D0D7D2;--cinza:#F3F5F4}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EEEA;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--txt);font-size:10.5pt}
+.barra{position:sticky;top:0;z-index:2;background:#0E2F18;color:#fff;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;flex-wrap:wrap}
+.barra button,.barra a{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;background:#C8963E;color:#1b1b1b;cursor:pointer;text-decoration:none}
+.barra a.sec,.barra button.sec{background:#fff}
+.dica{font-size:9.5pt;opacity:.85;width:100%;text-align:center}
+.folha{background:#fff;width:210mm;min-height:297mm;margin:16px auto;padding:14mm 16mm;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.topo{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--verde);padding-bottom:8px}
+.marca b{font-size:22pt;letter-spacing:.06em;color:var(--verde);display:block;line-height:1}
+.marca span{font-size:8.5pt;color:#555;line-height:1.35;display:block;margin-top:4px}
+.titulo{display:grid;grid-template-columns:1.4fr 1fr;margin-top:10px;border:1px solid var(--linha)}
+.titulo .esq{background:var(--verde);color:#fff;padding:10px 12px}
+.titulo .esq h1{margin:0;font-size:15pt;letter-spacing:.04em}
+.titulo .esq p{margin:3px 0 0;font-size:9.5pt;opacity:.9}
+.titulo .dir{background:var(--verde-claro);padding:8px 12px;font-size:9.5pt;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.titulo .dir b{color:var(--verde)}
+h2{font-size:10.5pt;color:var(--verde);border-bottom:1.5px solid var(--verde);padding-bottom:2px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;font-size:10pt}
+.grade div span{color:#666}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}
+th{background:var(--verde);color:#fff;text-align:left;padding:5px 6px;font-weight:700}
+td{border-bottom:1px solid var(--linha);padding:5px 6px;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tot td{border:0;padding:3px 6px}
+.tot tr:last-child td{font-weight:700;color:var(--verde);border-top:2px solid var(--verde)}
+.quadro{background:var(--cinza);border-left:5px solid var(--verde);padding:8px 12px;margin-top:6px;font-size:9.5pt}
+.quadro ul{margin:4px 0 0;padding-left:18px}
+.assina{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:34px;font-size:9pt;text-align:center}
+.assina div{border-top:1px solid #777;padding-top:4px}
+.rodape{margin-top:18px;border-top:1px solid var(--linha);padding-top:6px;font-size:8pt;color:#666;text-align:center}
+.vazio{max-width:520px;margin:60px auto;background:#fff;padding:24px;border-radius:12px;text-align:center}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}.barra{display:none}.folha{margin:0;box-shadow:none;width:auto;min-height:auto}}
+@media (max-width:820px){.folha{width:auto;margin:8px;padding:16px}.grade,.titulo{grid-template-columns:1fr}}
+</style></head><body>
+<div id="app"><div class="vazio">Abrindo o pedido…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0"></script>
+<script src="config.js"></script>
+<script>
+(function(){'use strict';
+const CFG=window.CRM_CONFIG||{},$=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dmy=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const brl=(v,d)=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:d||2,maximumFractionDigits:d||2});
+const qt=v=>Number(v||0).toLocaleString('pt-BR');
+const tit=s=>String(s||'').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
+const msg=t=>{$('app').innerHTML=`<div class="vazio">${t}<p><a href="index.html">Voltar ao CRM</a></p></div>`};
+function via(d){
+ const c=d.cliente||{},it=d.itens||[];
+ const sub=it.reduce((s,x)=>s+x.qtd*x.unit,0),ipi=it.reduce((s,x)=>s+x.qtd*x.unit*(x.ipi||0)/100,0);
+ const nome=`Pedido_${d.pedido}_${String(c.razao||'').split(' ')[0]}`;
+ document.title=nome;
+ return `<div class="barra"><button id="pdf">📄 Baixar / salvar em PDF</button><a class="sec" href="mailto:${esc(c.email||'')}?subject=${encodeURIComponent('Confirmação do pedido '+d.pedido+' - Fermani Embalagens')}&body=${encodeURIComponent('Olá, '+(String(c.contato||'').split(' ')[0]||'')+'.\n\nSegue em anexo a confirmação do pedido '+d.pedido+' (sua O.C. '+(d.oc||'')+'), com as condições acordadas.\n\nQualquer dúvida, estou à disposição.\n\n'+tit(d.vendedor)+'\nFermani Embalagens')}">✉️ E-mail para o cliente</a><a class="sec" href="index.html">Voltar</a>
+ <div class="dica">Toque em "Baixar / salvar em PDF" e escolha "Salvar como PDF". Depois anexe o arquivo no e-mail ou no WhatsApp do cliente.</div></div>
+ <div class="folha">
+  <div class="topo"><div class="marca"><b>FERMANI</b><span>FERMANI EMBALAGENS LTDA · CNPJ 11.571.019/0001-04<br>Estrada Duílio Beltramini, 6975 · Valinhos/SP · 13278-078<br>vendas@fermaniembalagens.com.br</span></div>
+   <div style="text-align:right;font-size:9pt;color:#555">Emitido em ${dmy(d.emissao)}<br>Vendedor(a): <b>${esc(tit(d.vendedor))}</b><br>${esc(d.vend_email||'')}</div></div>
+  <div class="titulo"><div class="esq"><h1>CONFIRMAÇÃO DE PEDIDO</h1><p>Pedido de venda nº ${esc(d.pedido)} · Embalagens de papelão ondulado</p></div>
+   <div class="dir"><b>Pedido</b><span>${esc(d.pedido)}</span><b>Sua O.C.</b><span>${esc(d.oc||'—')}</span><b>Orçamento</b><span>${esc(d.orcamento||'—')}</span><b>Condição</b><span>${esc(d.condicao||'—')}</span><b>Frete</b><span>${esc(d.frete||'—')}</span></div></div>
+  <h2>1. Cliente</h2>
+  <div class="grade"><div><span>Razão social:</span> <b>${esc(c.razao)}</b></div><div><span>CNPJ:</span> ${esc(c.cnpj)} · <span>IE:</span> ${esc(c.ie||'')}</div>
+   <div><span>Endereço:</span> ${esc(c.endereco)}</div><div><span>Cidade:</span> ${esc(c.cidade)}/${esc(c.uf)} · <span>CEP:</span> ${esc(c.cep)}</div>
+   <div><span>Contato:</span> ${esc(c.contato)}</div><div><span>Telefone:</span> ${esc(c.fone)} · ${esc(c.email)}</div></div>
+  <h2>2. Itens</h2>
+  <table><thead><tr><th>Item</th><th>Referência / descrição</th><th class="n">Qtde.</th><th class="n">Preço unit.</th><th class="n">IPI</th><th class="n">Total s/ IPI</th></tr></thead><tbody>
+  ${it.map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.ref)}</b><br>${esc(x.desc||'')}${x.medidas?'<br>Medidas: '+esc(x.medidas):''}</td><td class="n">${qt(x.qtd)} ${esc(x.un||'')}</td><td class="n">${brl(x.unit,4)}</td><td class="n">${esc(x.ipi||0)}%</td><td class="n">${brl(x.qtd*x.unit)}</td></tr>`).join('')}
+  </tbody></table>
+  <table class="tot" style="width:46%;margin-left:auto;margin-top:6px"><tr><td>Total dos produtos</td><td class="n">${brl(sub)}</td></tr><tr><td>IPI</td><td class="n">${brl(ipi)}</td></tr><tr><td>Total do pedido</td><td class="n">${brl(sub+ipi)}</td></tr></table>
+  <h2>3. Programação de entrega</h2>
+  <table><thead><tr><th>Entrega</th><th>Data prevista</th><th class="n">Quantidade</th><th>Local</th></tr></thead><tbody>
+  ${(d.entregas||[]).map((e,i)=>`<tr><td>${i+1}ª</td><td><b>${dmy(e.data)}</b></td><td class="n">${qt(e.qtd)}</td><td>${esc(d.entrega_local||'')}</td></tr>`).join('')}
+  </tbody></table>
+  <h2>4. Condições acordadas</h2>
+  <div class="quadro"><b>Pagamento:</b> ${esc(d.condicao||'—')} · <b>Frete:</b> ${esc(d.frete||'—')}${d.oc?' · <b>Sua O.C.:</b> '+esc(d.oc):''}
+   ${(d.obs||[]).length?'<ul>'+d.obs.map(o=>`<li>${esc(o)}</li>`).join('')+'</ul>':''}</div>
+  <div class="quadro" style="margin-top:8px">Tolerância de quantidade de ±10%, conforme padrão de fabricação de embalagens de papelão ondulado. Datas de entrega sujeitas à confirmação do pedido e do material.</div>
+  <div class="assina"><div>Fermani Embalagens<br>${esc(tit(d.vendedor))}</div><div>De acordo – ${esc(c.razao)}</div></div>
+  <div class="rodape">Documento gerado pelo CRM Fermani em ${new Date().toLocaleDateString('pt-BR')} · Pedido ${esc(d.pedido)}</div>
+ </div>`}
+(async()=>{if(!window.supabase||!CFG.supabaseUrl)return msg('Não foi possível abrir. Confira a internet.');
+ const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);const {data:ss}=await sb.auth.getSession();
+ if(!ss||!ss.session)return msg('Entre no CRM primeiro.');
+ const p=new URLSearchParams(location.search).get('p');if(!p)return msg('Pedido não informado.');
+ const {data,error}=await sb.from('pedido_vias').select('*').eq('pedido',p).maybeSingle();
+ if(error||!data)return msg('Este pedido não está disponível para você.');
+ $('app').innerHTML=via(data.dados);$('pdf').onclick=()=>window.print();
+})();
+})();
+</script></body></html>

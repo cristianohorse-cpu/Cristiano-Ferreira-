@@ -74,6 +74,7 @@ async function carregar() {
   if (S.papel === 'gestor') { try { S.real = await todos('programacao_real'); } catch (e) { S.real = []; } }
   if (S.papel === 'gestor' || S.papel === 'suporte') { try { S.apont = await todos('apontamentos'); S.apontEm = new Date(); } catch (e) { S.apont = []; } }
   await varalCarregar();
+  try { S.vias = await todos('pedido_vias'); } catch (e) { S.vias = []; }
   FX = null; COB = null; VALIT = null; S.carregado = true;
 }
 const gestor = () => S.papel === 'gestor';
@@ -950,6 +951,7 @@ function telaPedidos() {
   return head(topo(cabecalhoMes(n.tot, n.pm.length, n.totAnt, veTudo() ? 'Pedidos' : 'Meus pedidos')) +
     `<div class="search"><input id="qped" type="search" placeholder="Cliente ou nº do pedido" value="${esc(S.qped || '')}" aria-label="Filtrar pedidos"></div>`) +
   `<div class="main">${veTudo() ? `<div class="field"><label for="fvend">Vendedor</label><select id="fvend"><option value="">Todos</option>${vends.map(v => `<option value="${esc(v)}"${v === fv ? ' selected' : ''}>${esc(titulo(v))}</option>`).join('')}</select></div>` : ''}
+   ${(() => { const v = (S.vias || []).filter(x => veTudo() ? (!fv || x.vendedor === fv) : x.vendedor === S.eu).sort((a, b) => b.pedido - a.pedido).slice(0, 15); return v.length ? `<div class="sec gold">📄 Via do pedido para o cliente · ${v.length}</div>` + v.map(x => `<a class="card" href="via.html?p=${x.pedido}" style="display:block;text-decoration:none;color:inherit;border-left:4px solid var(--gold)"><div class="row"><span class="name">${esc(x.cliente || '')}</span><b class="num">abrir PDF</b></div><div class="sub">Pedido ${x.pedido}${x.dados && x.dados.oc ? ' · O.C. ' + esc(x.dados.oc) : ''}${x.dados && x.dados.condicao ? ' · ' + esc(x.dados.condicao) : ''}${veTudo() ? ' · ' + esc(primeiro(x.vendedor)) : ''}</div></a>`).join('') : ''; })()}
    <div class="chips" role="group" aria-label="Filtrar">${[['todos', 'Todos'], ['abertos', 'Com saldo'], ['atrasados', 'Atrasados'], ['afat', '📅 A faturar por data']].map(([k, t]) => `<button class="chip" data-act="fped" data-v="${k}" aria-pressed="${fs === k}">${t}</button>`).join('')}</div>
    ${fs === 'afat' ? blocoAFaturar(fv, q) + '</div>' : `<div class="sub">${ls.length} pedidos</div>
    ${ls.slice(0, 200).map(x => { const tot = x.its.reduce((s, i) => s + i.qtd, 0), fat = x.its.reduce((s, i) => s + Math.min(i.fat, i.qtd), 0);
