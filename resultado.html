@@ -2,15 +2,15 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Resultado Fermani</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0A3440">
+<meta name="theme-color" content="#0B5C91">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 /* Resultado por NF e por item: previsto na proposta efetivada (PCBOOT) x realizado na nota. So gestor e financeiro. */
 :root{
-  --bg:#F2F6F7;--card:#FFFFFF;--fg:#16282D;--muted:#56696E;--line:#D6E2E5;--chip:#E6F0F2;--chip-fg:#0E4C5C;
-  --head:#0A3440;--head-fg:#FFFFFF;--head-muted:#BFD3D8;--petrol:#0E4C5C;--gold:#C8963E;--gold-soft:#E8C27A;
+  --bg:#F3F7FA;--card:#FFFFFF;--fg:#16282D;--muted:#56696E;--line:#D5E3EE;--chip:#E3F0F9;--chip-fg:#1378B8;
+  --head:#0B5C91;--head-fg:#FFFFFF;--head-muted:#CFE5F4;--petrol:#1378B8;--gold:#C8963E;--gold-soft:#E8C27A;
   --ok:#1D7349;--ok-soft:#E3F2EA;--bad:#B3261E;--bad-soft:#FBE9E7;--warn:#7A5418;--warn-soft:#FBF1DF;--warn-line:#E8C27A;
   --display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"Figtree","Segoe UI",system-ui,sans-serif;
 }
@@ -31,7 +31,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto}
 .brand{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .brand b{font-family:var(--display);letter-spacing:.28em;font-size:13px;color:var(--gold-soft)}
-.pill{font-size:11px;font-weight:700;letter-spacing:.04em;color:#0A3440;background:var(--gold-soft);border-radius:6px;padding:3px 7px}
+.pill{font-size:11px;font-weight:700;letter-spacing:.04em;color:#0B5C91;background:var(--gold-soft);border-radius:6px;padding:3px 7px}
 h1{font-family:var(--display);font-size:26px;font-weight:700;margin:6px 0 2px;line-height:1.15}
 .hi{font-size:13px;color:var(--head-muted)}
 .hi a,.hi button{color:var(--head-fg)}
@@ -69,7 +69,7 @@ tfoot td{font-weight:800;background:var(--bg)}
 @media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head><body>
-<div id="app"><div class="head"><div class="wrap"><div class="brand"><b>FERMANI</b></div><h1>Abrindo…</h1></div></div></div>
+<div id="app"><div class="head"><div class="wrap"><div class="brand"><img src="logo_branco.png" alt="Fermani Embalagens" style="height:30px;width:auto;display:block"></div><h1>Abrindo…</h1></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0"></script>
 <script src="config.js"></script>
 <script>
@@ -102,7 +102,7 @@ function soma(l){const s={fat:0,fatp:0,mp:0,mr:0,n:l.length,np:0,neg:0,prev:{},r
 function agrupa(l,chave){const g=new Map();l.forEach(o=>{const k=chave(o);if(!g.has(k))g.set(k,[]);g.get(k).push(o)});return [...g.entries()].map(([k,v])=>({k,l:v,s:soma(v)}))}
 function ordena(gs){const f={margem:g=>g.s.fatp?g.s.mr/g.s.fatp:99,fat:g=>-g.s.fat,dif:g=>g.s.mr-g.s.mp}[V.ord];return gs.sort((a,b)=>f(a)-f(b))}
 const barra=pct=>{if(pct==null||!isFinite(pct))return '';const w=Math.min(100,Math.abs(pct)*2.5);return `<div class="bar"><i style="width:${w}%;background:${pct<0?'var(--bad)':'var(--ok)'}"></i></div>`};
-function topo(){return `<div class="head"><div class="wrap"><div class="brand"><b>FERMANI</b><span class="pill">${D.papel==='gestor'?'GESTOR':'FINANCEIRO'}</span></div>
+function topo(){return `<div class="head"><div class="wrap"><div class="brand"><img src="logo_branco.png" alt="Fermani Embalagens" style="height:30px;width:auto;display:block"><span class="pill">${D.papel==='gestor'?'GESTOR':'FINANCEIRO'}</span></div>
  <h1>Resultado por nota e por item</h1><div class="hi">Previsto na proposta efetivada do PCBOOT × realizado na nota fiscal · ${esc(D.eu)} · <button class="btn" style="padding:2px 8px;background:none;border-color:var(--head-muted)" data-act="recarrega">atualizar</button> <a href="index.html">voltar ao CRM</a></div></div></div>`}
 function filtrosHtml(){const ms=[...new Set(D.L.map(o=>o.mes))].sort().reverse(),cs=[...new Set(D.L.filter(o=>(!V.emp||o.emp===V.emp)&&(!V.mes||o.mes===V.mes)).map(o=>o.cliente).filter(Boolean))].sort();
  const mesN=m=>{const [a,b]=m.split('-');return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+b-1]+'/'+a};
@@ -170,7 +170,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.det!=null){V.det=
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='fe'){V.emp=t.value;V.cli=''}else if(t.id==='fm'){V.mes=t.value;V.cli=''}else if(t.id==='fc')V.cli=t.value;else if(t.id==='fo')V.ord=t.value;else return;render()});
 let tq=null;document.addEventListener('input',e=>{if(e.target.id!=='fq')return;clearTimeout(tq);tq=setTimeout(()=>{V.q=e.target.value;render();const f=$('fq');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}},350)});
 async function carregar(){await carregarCred();montar(await todos('res_resultado'));D.carregado=Date.now()}
-const msg=(t,s,link)=>{$('app').innerHTML=`<div class="head"><div class="wrap"><div class="brand"><b>FERMANI</b></div><h1>${t}</h1></div></div><div class="main wrap"><div class="card"><div class="sub">${s}</div>${link?`<p><a class="btn" href="${link[0]}">${link[1]}</a></p>`:''}</div></div>`};
+const msg=(t,s,link)=>{$('app').innerHTML=`<div class="head"><div class="wrap"><div class="brand"><img src="logo_branco.png" alt="Fermani Embalagens" style="height:30px;width:auto;display:block"></div><h1>${t}</h1></div></div><div class="main wrap"><div class="card"><div class="sub">${s}</div>${link?`<p><a class="btn" href="${link[0]}">${link[1]}</a></p>`:''}</div></div>`};
 (async()=>{if(!window.supabase||!CFG.supabaseUrl)return msg('Não abriu','Falha ao carregar. Confira a internet e recarregue a página.');
  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);const {data:ss}=await sb.auth.getSession();
  if(!ss||!ss.session)return msg('Entre primeiro','Entre no CRM com o seu e-mail e senha. Depois você volta direto para esta tela.',['index.html','Entrar no CRM']);

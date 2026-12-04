@@ -133,7 +133,7 @@ async function buscar(q) {
 
 /* ---------------- pedaços de tela ---------------- */
 const head = inner => `<div class="head">${inner}</div>`;
-const topo = sub => `<div class="brand"><b>FERMANI</b>${gestor() ? '<span class="test">GESTOR</span>' : ''}</div>${sub || ''}`;
+const topo = sub => `<div class="brand"><img class="logo" src="logo_branco.png" alt="Fermani Embalagens">${gestor() ? '<span class="test">GESTOR</span>' : ''}</div>${sub || ''}`;
 const voltar = () => `<button class="back" data-act="voltar" aria-label="Voltar">${svg('back')}</button>`;
 const opts = (l, v) => l.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
 function acoes(nome, ci, uf, tel) {
@@ -301,7 +301,7 @@ function fernandinho() {
 
 function telaLogin() {
   const novo = S.tela === 'primeiro';
-  return head(`<div class="brand"><b>FERMANI</b></div><h1>CRM Comercial</h1><div class="hi">${novo ? 'Primeiro acesso: crie a sua senha' : 'Entre com o seu e-mail da Fermani'}</div>`) +
+  return head(`<div class="brand"><img class="logo" src="logo_branco.png" alt="Fermani Embalagens"></div><h1>CRM Comercial</h1><div class="hi">${novo ? 'Primeiro acesso: crie a sua senha' : 'Entre com o seu e-mail da Fermani'}</div>`) +
   `<form class="main login" id="flogin">
     <div class="fern"><span class="av">${FERN_SVG(44)}</span><div class="bal"><span class="quem">Fernandinho · assistente do CRM</span><div class="fala">Oi! Eu sou o Fernandinho. Cuido dos pedidos, das notas e das entregas, e te aviso do que precisa de atenção.</div></div></div>
     <div class="field"><label for="l_email">E-mail</label><input id="l_email" type="email" autocomplete="username" required value="${esc(S.form.email || '')}"></div>
@@ -1007,6 +1007,7 @@ function telaPedido(n) {
   `<div class="main"><div class="card"><div class="stats"><div class="stat"><span>Valor s/ IPI</span><b>${brl(p.valor)}</b></div><div class="stat"><span>Peso</span><b>${p.kg ? fmtQ(p.kg) + ' kg' : '–'}</b></div><div class="stat"><span>R$/kg</span><b>${p.pm ? fmtQ(p.pm) : '–'}</b></div></div>
     <div class="kv"><span>Condição</span><span>${esc(p.cond || '–')}</span></div>
     <div class="kv"><span>Variação aceita</span><span>${v.aceita ? '±' + fmtQ(v.pct) + '%' + (v.padrao ? ' (padrão)' : '') : '<b style="color:var(--bad)">Não aceita</b>'}</span></div>
+    ${(S.vias || []).some(x => x.pedido === p.numero) ? `<a class="btn" href="via.html?p=${p.numero}" style="display:flex;justify-content:center;text-decoration:none;margin:10px 0 4px">📄 Via do pedido para o cliente (PDF)</a>` : ''}
     ${p.cliente_codigo ? `<button class="link" data-act="fichacli" data-ref="${esc(p.cliente_codigo)}" data-v="${esc(p.vendedor)}">Ver cliente</button>` : ''}</div>
    ${its.length ? its.map(it => cardItem(it, podeEditar)).join('') : '<div class="empty"><b>Sem itens</b><span>Pedidos anteriores a outubro/2026 vieram do relatório sem itens.</span></div>'}</div>`;
 }

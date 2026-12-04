@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Expedição Fermani</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0A3440">
+<meta name="theme-color" content="#0B5C91">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 /* Expedição: entrada de caixas prontas por O.F., saldo (pronto x faturado) e etiqueta A4 da sobra */
-:root{--bg:#F2F6F7;--card:#FFFFFF;--fg:#16282D;--muted:#56696E;--line:#D6E2E5;--chip:#E6F0F2;--chip-fg:#0E4C5C;--head:#0A3440;--head-fg:#FFFFFF;--head-muted:#BFD3D8;--petrol:#0E4C5C;--gold:#C8963E;--gold-soft:#E8C27A;--go:#1D7349;--ok-soft:#E3F2EA;--ok:#1D7349;--bad:#B3261E;--bad-soft:#FBE9E7;--warn:#7A5418;--warn-soft:#FBF1DF;--warn-line:#E8C27A;--display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"Figtree","Segoe UI",system-ui,sans-serif}
+:root{--bg:#F3F7FA;--card:#FFFFFF;--fg:#16282D;--muted:#56696E;--line:#D5E3EE;--chip:#E3F0F9;--chip-fg:#1378B8;--head:#0B5C91;--head-fg:#FFFFFF;--head-muted:#CFE5F4;--petrol:#1378B8;--gold:#C8963E;--gold-soft:#E8C27A;--go:#1D7349;--ok-soft:#E3F2EA;--ok:#1D7349;--bad:#B3261E;--bad-soft:#FBE9E7;--warn:#7A5418;--warn-soft:#FBF1DF;--warn-line:#E8C27A;--display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"Figtree","Segoe UI",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1A1E;--card:#122A30;--fg:#E4EEF0;--muted:#97AEB3;--line:#24434B;--chip:#1A3A42;--chip-fg:#BFE0E8;--head:#071F26;--head-muted:#9DBAC1;--petrol:#2C8197;--gold:#D8A850;--ok-soft:#173A2A;--ok:#7BD3A4;--bad:#FF8A80;--bad-soft:#3A1D1B;--warn:#F0C97F;--warn-soft:#33281A;--warn-line:#6E5527;color-scheme:dark}}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4}
@@ -20,7 +20,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .head{background:var(--head);color:var(--head-fg);padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
 .brand{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .brand b{font-family:var(--display);letter-spacing:.28em;font-size:13px;color:var(--gold-soft)}
-.pill{font-size:11px;font-weight:700;color:#0A3440;background:var(--gold-soft);border-radius:6px;padding:3px 7px}
+.pill{font-size:11px;font-weight:700;color:#0B5C91;background:var(--gold-soft);border-radius:6px;padding:3px 7px}
 h1{font-family:var(--display);font-size:24px;font-weight:700;margin:0;line-height:1.15}
 .hi{font-size:13px;color:var(--head-muted)}
 .back{align-self:flex-start;background:none;border:0;color:var(--head-fg);min-height:40px;padding:0;font-weight:600}
@@ -64,7 +64,7 @@ button.card{text-align:left;width:100%}
 </style>
 </head>
 <body>
-<div class="app" id="app"><div class="head"><div class="brand"><b>FERMANI</b></div><h1>Expedição</h1><div class="hi">Carregando…</div></div></div>
+<div class="app" id="app"><div class="head"><div class="brand"><img src="logo_branco.png" alt="Fermani Embalagens" style="height:30px;width:auto;display:block"></div><h1>Expedição</h1><div class="hi">Carregando…</div></div></div>
 <div id="etq"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0"></script>
 <script src="config.js"></script>
@@ -101,7 +101,7 @@ function sit(of){
 }
 function todasComEstoque(){return [...new Set(S.mov.map(m=>String(m.of)))].map(sit).filter(x=>x.est>0)}
 const tagSit=x=>x.est<=0?'<span class="tag ok">Sem estoque</span>':x.atendido?'<span class="tag warn">SOBRA</span>':'<span class="tag">Aguardando faturar</span>';
-const head=(inner)=>`<div class="head"><div class="brand"><b>FERMANI</b><span class="pill">EXPEDIÇÃO</span></div>${inner}</div>`;
+const head=(inner)=>`<div class="head"><div class="brand"><img src="logo_branco.png" alt="Fermani Embalagens" style="height:30px;width:auto;display:block"><span class="pill">EXPEDIÇÃO</span></div>${inner}</div>`;
 function telaInicio(){
   const l=todasComEstoque(),sob=l.filter(x=>x.atendido),agu=l.filter(x=>!x.atendido),velhas=sob.filter(x=>dias(x.prim)>30);
   const lista=S.lista==='sobra'?sob.sort((a,b)=>(a.prim||'')<(b.prim||'')?-1:1):agu.sort((a,b)=>(a.it&&b.it&&a.it.entrega<b.it.entrega)?-1:1);

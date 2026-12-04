@@ -1,10 +1,11 @@
 
+/* Cores e logo da Fermani (timbrado oficial): azul #1392D9 / #0B5C91, cinza e branco. */
 /* Layout: app de celular numa coluna de 480px; cabeçalho petróleo, lista de cartões, barra de abas fixa embaixo */
 :root{
   color-scheme:light;
-  --petrol:#0E4C5C; --petrol-deep:#0A3440; --petrol-mid:#123F4C; --gold:#C8963E; --gold-soft:#E8C27A;
-  --bg:#F2F6F7; --card:#FFFFFF; --fg:#16282D; --muted:#56696E; --line:#D6E2E5; --chip:#E6F0F2; --chip-fg:#0E4C5C;
-  --head-bg:#0A3440; --head-fg:#FFFFFF; --head-muted:#BFD3D8; --head-tile:#123F4C;
+  --petrol:#1378B8; --petrol-deep:#0B5C91; --petrol-mid:#1170AD; --gold:#C8963E; --gold-soft:#E8C27A;
+  --bg:#F3F7FA; --card:#FFFFFF; --fg:#16283A; --muted:#56697A; --line:#D5E3EE; --chip:#E3F0F9; --chip-fg:#0B5C91;
+  --head-bg:#0B5C91; --head-fg:#FFFFFF; --head-muted:#CFE5F4; --head-tile:#1170AD;
   --bad:#B3261E; --bad-soft:#FBE9E7; --bad-line:#F0C3BE; --warn-fg:#7A5418; --warn-soft:#FBF1DF; --warn-line:#E8C27A;
   --ok:#1D7349; --ok-soft:#E3F2EA; --input:#FFFFFF;
   --f-display:"Archivo", "Helvetica Neue", Arial, sans-serif; --f-body:"Figtree", "Segoe UI", system-ui, sans-serif;
@@ -29,6 +30,7 @@ button{cursor:pointer}
 .app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--bg);position:relative}
 .head{background:var(--head-bg);color:var(--head-fg);padding-block:16px 18px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
 .brand{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand .logo{height:34px;width:auto;display:block}
 .brand b{font-family:var(--f-display);letter-spacing:.28em;font-size:13px;color:var(--gold-soft)}
 .test{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--petrol-deep);background:var(--gold-soft);border-radius:6px;padding:3px 7px}
 .hi{font-size:13px;color:var(--head-muted)}

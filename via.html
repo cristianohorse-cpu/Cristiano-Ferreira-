@@ -8,7 +8,7 @@
 :root{--verde:#1E5B2E;--verde-claro:#E8F2E8;--txt:#333;--linha:#D0D7D2;--cinza:#F3F5F4}
 *{box-sizing:border-box}
 body{margin:0;background:#E9EEEA;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--txt);font-size:10.5pt}
-.barra{position:sticky;top:0;z-index:2;background:#0E2F18;color:#fff;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;flex-wrap:wrap}
+.barra{position:sticky;top:0;z-index:2;background:#0B5C91;color:#fff;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;flex-wrap:wrap}
 .barra button,.barra a{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;background:#C8963E;color:#1b1b1b;cursor:pointer;text-decoration:none}
 .barra a.sec,.barra button.sec{background:#fff}
 .dica{font-size:9.5pt;opacity:.85;width:100%;text-align:center}
@@ -16,6 +16,8 @@ body{margin:0;background:#E9EEEA;font-family:Calibri,"Segoe UI",Arial,sans-serif
 .topo{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--verde);padding-bottom:8px}
 .marca b{font-size:22pt;letter-spacing:.06em;color:var(--verde);display:block;line-height:1}
 .marca span{font-size:8.5pt;color:#555;line-height:1.35;display:block;margin-top:4px}
+.timbre{display:block;width:100%;height:auto}
+.emit{font-size:8.5pt;color:#555;text-align:right;margin:2px 0 4px}
 .titulo{display:grid;grid-template-columns:1.4fr 1fr;margin-top:10px;border:1px solid var(--linha)}
 .titulo .esq{background:var(--verde);color:#fff;padding:10px 12px}
 .titulo .esq h1{margin:0;font-size:15pt;letter-spacing:.04em}
@@ -61,8 +63,8 @@ function via(d){
  return `<div class="barra"><button id="pdf">📄 Baixar / salvar em PDF</button><a class="sec" href="mailto:${esc(c.email||'')}?subject=${encodeURIComponent('Confirmação do pedido '+d.pedido+' - Fermani Embalagens')}&body=${encodeURIComponent('Olá, '+(String(c.contato||'').split(' ')[0]||'')+'.\n\nSegue em anexo a confirmação do pedido '+d.pedido+' (sua O.C. '+(d.oc||'')+'), com as condições acordadas.\n\nQualquer dúvida, estou à disposição.\n\n'+tit(d.vendedor)+'\nFermani Embalagens')}">✉️ E-mail para o cliente</a><a class="sec" href="index.html">Voltar</a>
  <div class="dica">Toque em "Baixar / salvar em PDF" e escolha "Salvar como PDF". Depois anexe o arquivo no e-mail ou no WhatsApp do cliente.</div></div>
  <div class="folha">
-  <div class="topo"><div class="marca"><b>FERMANI</b><span>FERMANI EMBALAGENS LTDA · CNPJ 11.571.019/0001-04<br>Estrada Duílio Beltramini, 6975 · Valinhos/SP · 13278-078<br>vendas@fermaniembalagens.com.br</span></div>
-   <div style="text-align:right;font-size:9pt;color:#555">Emitido em ${dmy(d.emissao)}<br>Vendedor(a): <b>${esc(tit(d.vendedor))}</b><br>${esc(d.vend_email||'')}</div></div>
+  <img class="timbre" src="timbre_topo.jpg" alt="Fermani Embalagens">
+  <div class="emit">Emitido em ${dmy(d.emissao)} · Vendedor(a): <b>${esc(tit(d.vendedor))}</b> · ${esc(d.vend_email||'')} · FERMANI EMBALAGENS LTDA · CNPJ 11.571.019/0001-04</div>
   <div class="titulo"><div class="esq"><h1>CONFIRMAÇÃO DE PEDIDO</h1><p>Pedido de venda nº ${esc(d.pedido)} · Embalagens de papelão ondulado</p></div>
    <div class="dir"><b>Pedido</b><span>${esc(d.pedido)}</span><b>Sua O.C.</b><span>${esc(d.oc||'—')}</span><b>Orçamento</b><span>${esc(d.orcamento||'—')}</span><b>Condição</b><span>${esc(d.condicao||'—')}</span><b>Frete</b><span>${esc(d.frete||'—')}</span></div></div>
   <h2>1. Cliente</h2>
@@ -83,6 +85,7 @@ function via(d){
    ${(d.obs||[]).length?'<ul>'+d.obs.map(o=>`<li>${esc(o)}</li>`).join('')+'</ul>':''}</div>
   <div class="quadro" style="margin-top:8px">Tolerância de quantidade de ±10%, conforme padrão de fabricação de embalagens de papelão ondulado. Datas de entrega sujeitas à confirmação do pedido e do material.</div>
   <div class="assina"><div>Fermani Embalagens<br>${esc(tit(d.vendedor))}</div><div>De acordo – ${esc(c.razao)}</div></div>
+  <img class="timbre" src="timbre_rodape.jpg" alt="Contatos e certificações Fermani" style="margin-top:14px">
   <div class="rodape">Documento gerado pelo CRM Fermani em ${new Date().toLocaleDateString('pt-BR')} · Pedido ${esc(d.pedido)}</div>
  </div>`}
 (async()=>{if(!window.supabase||!CFG.supabaseUrl)return msg('Não foi possível abrir. Confira a internet.');
