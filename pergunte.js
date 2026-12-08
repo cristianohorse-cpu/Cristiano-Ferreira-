@@ -89,8 +89,8 @@
     const on = chave && chave.ligada;
     return `<div class="cx" style="border-left:5px solid ${on ? '#1E5B2E' : '#C8963E'}">
       <b>⚙️ Resposta automática: ${on ? `ligada (chave ${esc(chave.final)})` : 'desligada'}</b>
-      <div class="sub">${on ? 'Só você vê este quadro. Para trocar a chave, cole a nova abaixo.' : 'Só você vê este quadro. Cole aqui a chave da API da Anthropic (começa com sk-ant-api03-). Ela fica guardada no banco do CRM e ninguém consegue ler pelo app.'}</div>
-      <input id="pqk" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-api03-…" style="font:inherit;font-size:16px;padding:12px;border:1.5px solid #BFD3D8;border-radius:12px">
+      <div class="sub">${on ? 'Só você vê este quadro. Para trocar a chave, cole a nova abaixo.' : 'Só você vê este quadro. Cole aqui a chave da API da Anthropic (começa com sk-ant- e é bem comprida). Ela fica guardada no banco do CRM e ninguém consegue ler pelo app.'}</div>
+      <input id="pqk" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" style="font:inherit;font-size:16px;padding:12px;border:1.5px solid #BFD3D8;border-radius:12px">
       <button class="bt" data-pq="chave">${on ? 'Trocar a chave' : 'Ligar a resposta automática'}</button>
       ${chaveMsg ? `<div class="sub"><b>${esc(chaveMsg)}</b></div>` : ''}
     </div>`;
