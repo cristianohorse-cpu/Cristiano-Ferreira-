@@ -57,11 +57,11 @@ const tit=s=>String(s||'').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase())
 const msg=t=>{$('app').innerHTML=`<div class="vazio">${t}<p><a href="index.html">Voltar ao CRM</a></p></div>`};
 function via(d){
  const c=d.cliente||{},it=d.itens||[];
- const sub=it.reduce((s,x)=>s+x.qtd*x.unit,0),ipi=it.reduce((s,x)=>s+x.qtd*x.unit*(x.ipi||0)/100,0);
+ const falta=it.some(x=>x.unit==null),sub=it.reduce((s,x)=>s+x.qtd*(x.unit||0),0),ipi=it.reduce((s,x)=>s+x.qtd*(x.unit||0)*(x.ipi||0)/100,0);
  const nome=`Pedido_${d.pedido}_${String(c.razao||'').split(' ')[0]}`;
  document.title=nome;
  return `<div class="barra"><button id="pdf">📄 Baixar / salvar em PDF</button><a class="sec" href="mailto:${esc(c.email||'')}?subject=${encodeURIComponent('Confirmação do pedido '+d.pedido+' - Fermani Embalagens')}&body=${encodeURIComponent('Olá, '+(String(c.contato||'').split(' ')[0]||'')+'.\n\nSegue em anexo a confirmação do pedido '+d.pedido+' (sua O.C. '+(d.oc||'')+'), com as condições acordadas.\n\nQualquer dúvida, estou à disposição.\n\n'+tit(d.vendedor)+'\nFermani Embalagens')}">✉️ E-mail para o cliente</a><a class="sec" href="index.html">Voltar</a>
- <div class="dica">Toque em "Baixar / salvar em PDF" e escolha "Salvar como PDF". Depois anexe o arquivo no e-mail ou no WhatsApp do cliente.</div></div>
+ ${falta?'<div class="dica" style="background:#FBEBEB;color:#7a1f1f">⚠️ Falta o preço de algum item. Peça para a Carla completar antes de mandar para o cliente.</div>':''}<div class="dica">Toque em "Baixar / salvar em PDF" e escolha "Salvar como PDF". Depois anexe o arquivo no e-mail ou no WhatsApp do cliente.</div></div>
  <div class="folha">
   <img class="timbre" src="timbre_topo.jpg" alt="Fermani Embalagens">
   <div class="emit">Emitido em ${dmy(d.emissao)} · Vendedor(a): <b>${esc(tit(d.vendedor))}</b> · ${esc(d.vend_email||'')} · FERMANI EMBALAGENS LTDA · CNPJ 11.571.019/0001-04</div>
@@ -73,7 +73,7 @@ function via(d){
    <div><span>Contato:</span> ${esc(c.contato)}</div><div><span>Telefone:</span> ${esc(c.fone)} · ${esc(c.email)}</div></div>
   <h2>2. Itens</h2>
   <table><thead><tr><th>Item</th><th>Referência / descrição</th><th class="n">Qtde.</th><th class="n">Preço unit.</th><th class="n">IPI</th><th class="n">Total s/ IPI</th></tr></thead><tbody>
-  ${it.map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.ref)}</b><br>${esc(x.desc||'')}${x.medidas?'<br>Medidas: '+esc(x.medidas):''}</td><td class="n">${qt(x.qtd)} ${esc(x.un||'')}</td><td class="n">${brl(x.unit,4)}</td><td class="n">${esc(x.ipi||0)}%</td><td class="n">${brl(x.qtd*x.unit)}</td></tr>`).join('')}
+  ${it.map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.ref)}</b><br>${esc(x.desc||'')}${x.medidas?'<br>Medidas: '+esc(x.medidas):''}</td><td class="n">${qt(x.qtd)} ${esc(x.un||'')}</td><td class="n">${x.unit==null?'a confirmar':brl(x.unit,4)}</td><td class="n">${esc(x.ipi||0)}%</td><td class="n">${x.unit==null?'—':brl(x.qtd*x.unit)}</td></tr>`).join('')}
   </tbody></table>
   <table class="tot" style="width:46%;margin-left:auto;margin-top:6px"><tr><td>Total dos produtos</td><td class="n">${brl(sub)}</td></tr><tr><td>IPI</td><td class="n">${brl(ipi)}</td></tr><tr><td>Total do pedido</td><td class="n">${brl(sub+ipi)}</td></tr></table>
   <h2>3. Programação de entrega</h2>
